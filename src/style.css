@@ -36,10 +36,8 @@ a:focus-visible { outline: 2px solid #1974c5; outline-offset: 4px; }
 section { margin-top: 34px; }
 h2 { margin: 0; font-size: clamp(1.55rem, 4vw, 2.25rem); letter-spacing: -.04em; }
 h3 { margin: 0; }
-#status { margin-top: 4px; color: #496079; }
-.sources { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.sources { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 article { background: white; border: 1px solid #e1e6ef; border-radius: 12px; padding: 18px; }
 article p { margin: 7px 0; }
-.count { font-weight: 650; }
 @media (max-width: 720px) { .sources { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { :root { scroll-behavior: auto; } }

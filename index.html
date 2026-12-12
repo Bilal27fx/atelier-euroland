@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Données et kit de départ pour l’atelier Euroland de Centrale Marseille.">
   <title>Euroland · Atelier de recherche agentique</title>
-  <script type="module" src="/src/main.ts"></script>
+  <link rel="stylesheet" href="/src/style.css">
 </head>
 <body>
   <main>
@@ -16,28 +16,21 @@
       <a class="button" href="#sources">Explorer les données</a>
     </header>
     <section id="sources" aria-labelledby="sources-title">
-      <h2 id="sources-title">Jeu de données de départ</h2>
-      <p id="status" role="status">Vérification des fichiers…</p>
+      <h2 id="sources-title">Données de l’atelier</h2>
+      <p>Les deux CSV sont inclus dans le dossier <code>data/research</code> de votre fork.</p>
       <div class="sources">
         <article>
-          <h3>Fonds</h3>
-          <p>Les émetteurs détenus et leur poids dans Euroland.</p>
-          <p class="count" id="fund-count"></p>
-          <a data-file="fund" download href="./data/demo/fund.csv">Télécharger le CSV du fonds</a>
+          <h3>Univers</h3>
+          <p>209 émetteurs, leurs indicateurs de synthèse et leurs dernières actualités disponibles.</p>
+          <a href="https://github.com/Bilal27fx/atelier-euroland/blob/main/data/research/universe.csv">Voir le CSV de l’univers</a>
         </article>
         <article>
           <h3>Benchmark</h3>
-          <p>Les constituants et leurs poids de référence.</p>
-          <p class="count" id="benchmark-count"></p>
-          <a data-file="benchmark" download href="./data/demo/benchmark.csv">Télécharger le CSV du benchmark</a>
-        </article>
-        <article>
-          <h3>Univers</h3>
-          <p>Les émetteurs, quelques indicateurs et des événements datés.</p>
-          <p class="count" id="universe-count"></p>
-          <a data-file="universe" download href="./data/demo/universe.csv">Télécharger le CSV de l’univers</a>
+          <p>211 constituants et leurs poids de référence.</p>
+          <a href="https://github.com/Bilal27fx/atelier-euroland/blob/main/data/research/benchmark.csv">Voir le CSV du benchmark</a>
         </article>
       </div>
+      <p><a href="https://github.com/Bilal27fx/atelier-euroland/tree/main/data/research">Consulter le dictionnaire des données</a></p>
     </section>
   </main>
 </body>
