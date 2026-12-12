@@ -7,14 +7,12 @@
     "node": "24.x"
   },
   "scripts": {
-    "dev": "vite",
+    "dev": "node scripts/dev.ts",
     "typecheck": "tsc --noEmit",
-    "test": "node --test",
-    "build": "npm run typecheck && vite build",
-    "preview": "vite preview"
-  },
-  "dependencies": {
-    "csv-parse": "7.0.3"
+    "test": "python3 -m unittest discover -s test",
+    "build": "npm run typecheck && vite build && python3 -m backend --export",
+    "preview": "vite preview",
+    "dev:backend": "python3 -m backend"
   },
   "devDependencies": {
     "@types/node": "24.19.5",

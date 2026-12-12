@@ -3,3 +3,6 @@ dist/
 .env
 .env.*
 data/local/
+
+__pycache__/
+*.pyc

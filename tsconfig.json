@@ -16,8 +16,11 @@
     "allowImportingTsExtensions": true
   },
   "include": [
-    "src",
-    "vite.config.ts",
-    "test"
+    "frontend",
+    "backend",
+    "shared",
+    "scripts",
+    "test",
+    "vite.config.ts"
   ]
 }
