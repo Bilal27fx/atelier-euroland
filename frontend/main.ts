@@ -4,7 +4,6 @@ import { renderInvestment } from "./investment.ts"
 import { connectTable, issuerLink, metric } from "./view.ts"
 
 const content = document.querySelector<HTMLElement>("#content")!
-const asOf = document.querySelector("#as-of")!
 let snapshot: WorkshopSnapshot | undefined
 
 document.querySelector(".skip")?.addEventListener("click", (event) => {
@@ -12,22 +11,22 @@ document.querySelector(".skip")?.addEventListener("click", (event) => {
   content.focus()
 })
 
-const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase("fr")
+const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase("en-GB")
 
 function renderResearch(data: WorkshopSnapshot) {
   const sectors = [...new Set(data.issuers.flatMap((issuer) => issuer.sector ?? []))].sort()
   const countries = [...new Set(data.issuers.flatMap((issuer) => issuer.country ?? []))]
-    .sort((a, b) => countryName(a).localeCompare(countryName(b), "fr"))
+    .sort((a, b) => countryName(a).localeCompare(countryName(b), "en-GB"))
   content.innerHTML = `
-    <div class="heading"><div><h1 id="universe-title">Recherche</h1><p>${data.issuers.length} émetteurs · Financial Modeling Prep</p></div></div>
+    <div class="heading"><div><h1 id="universe-title">Research</h1><p>${data.issuers.length} issuers · Financial Modeling Prep</p></div></div>
     <section aria-labelledby="universe-title">
       <div class="filters">
-        <label>Émetteur<input id="search" type="search" placeholder="Nom, ticker ou ISIN" autocomplete="off"></label>
-        <label>Secteur<select id="sector"><option value="">Tous les secteurs</option>${sectors.map((sector) => `<option value="${escape(sector)}">${escape(sector)}</option>`).join("")}</select></label>
-        <label>Pays<select id="country"><option value="">Tous les pays</option>${countries.map((country) => `<option value="${escape(country)}">${escape(countryName(country))}</option>`).join("")}</select></label>
+        <label>Issuer<input id="search" type="search" placeholder="Name, ticker or ISIN" autocomplete="off"></label>
+        <label>Sector<select id="sector"><option value="">All sectors</option>${sectors.map((sector) => `<option value="${escape(sector)}">${escape(sector)}</option>`).join("")}</select></label>
+        <label>Country<select id="country"><option value="">All countries</option>${countries.map((country) => `<option value="${escape(country)}">${escape(countryName(country))}</option>`).join("")}</select></label>
       </div>
-      <div class="table-scroll" tabindex="0" role="region" aria-label="Émetteurs de l’univers de recherche">
-        <table><thead><tr><th scope="col">Émetteur</th><th scope="col">Secteur</th><th class="number" scope="col">Cours</th><th class="number" scope="col">Perf. 1 an</th><th class="number" scope="col">Écart MSCI EMU</th><th class="number" scope="col">Poids MSCI EMU</th></tr></thead><tbody></tbody></table>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Research universe">
+        <table><thead><tr><th scope="col">Issuer</th><th scope="col">Sector</th><th class="number" scope="col">Price</th><th class="number" scope="col">1Y return</th><th class="number" scope="col">vs MSCI EMU</th><th class="number" scope="col">MSCI EMU weight</th></tr></thead><tbody></tbody></table>
       </div>
       <div class="pagination"></div>
     </section>`
@@ -57,30 +56,30 @@ function renderIssuer(issuer: Issuer) {
   const newsStory = news ? `
     <p class="news-title">${url ? `<a href="${url}" target="_blank" rel="noopener noreferrer">${escape(news.title)} <span aria-hidden="true">↗</span></a>` : escape(news.title)}</p>
     <p class="muted">${[news.publisher, news.date && date(news.date)].filter(Boolean).map((text) => escape(text!)).join(" · ")}</p>`
-    : '<p class="muted">Aucune actualité dans l’export.</p>'
+    : '<p class="muted">No news available.</p>'
   content.innerHTML = `
-    <a class="back" href="#research">← Univers de recherche</a>
+    <a class="back" href="#research">← Research</a>
     <div class="heading"><div><h1>${escape(issuer.name)}</h1><p>${escape(metadata)}</p></div></div>
     <dl class="metrics">
-      ${metric("Dernier cours", quantity(issuer.close, issuer.currency ?? ""), date(issuer.closeDate))}
-      ${metric("Performance 1 mois", change(issuer.return1m))}
-      ${metric("Performance 1 an", change(issuer.return1y))}
-      ${metric("Écart MSCI EMU", change(issuer.vsBenchmark, "pts"), issuer.vsBenchmarkSince ? `Depuis le ${date(issuer.vsBenchmarkSince)}` : "")}
+      ${metric("Last close", quantity(issuer.close, issuer.currency ?? ""), date(issuer.closeDate))}
+      ${metric("1M return", change(issuer.return1m))}
+      ${metric("1Y return", change(issuer.return1y))}
+      ${metric("vs MSCI EMU", change(issuer.vsBenchmark, "pts"), issuer.vsBenchmarkSince ? `Since ${date(issuer.vsBenchmarkSince)}` : "")}
     </dl>
     <div class="issuer-grid">
       <section class="panel" aria-labelledby="fundamentals-title">
-        <header class="panel-header"><h2 id="fundamentals-title">Fondamentaux</h2></header>
+        <header class="panel-header"><h2 id="fundamentals-title">Fundamentals</h2></header>
         <dl class="facts">
-          ${metric("Capitalisation", quantity(issuer.marketCap, issuer.currency ?? "", false, true))}
-          ${metric("VE / EBITDA", quantity(issuer.evToEbitda, "×"))}
-          ${metric("Dette nette / EBITDA", quantity(issuer.netDebtToEbitda, "×"))}
-          ${metric("Croissance du chiffre d’affaires", change(issuer.revenueGrowth))}
-          ${metric("Marge opérationnelle", quantity(issuer.operatingMargin, "%"))}
-          ${metric("Poids dans le MSCI EMU", quantity(issuer.benchmarkWeight, "%"))}
-          ${metric("Poids Euroland simulé", quantity(issuer.fundWeight ?? "0", "%"))}
+          ${metric("Market cap", quantity(issuer.marketCap, issuer.currency ?? "", false, true))}
+          ${metric("EV / EBITDA", quantity(issuer.evToEbitda, "×"))}
+          ${metric("Net debt / EBITDA", quantity(issuer.netDebtToEbitda, "×"))}
+          ${metric("Revenue growth", change(issuer.revenueGrowth))}
+          ${metric("Operating margin", quantity(issuer.operatingMargin, "%"))}
+          ${metric("MSCI EMU weight", quantity(issuer.benchmarkWeight, "%"))}
+          ${metric("Simulated Euroland weight", quantity(issuer.fundWeight ?? "0", "%"))}
         </dl>
       </section>
-      <section class="panel news"><h2>Dernière actualité</h2>${newsStory}</section>
+      <section class="panel news"><h2>Latest news</h2>${newsStory}</section>
     </div>`
 }
 
@@ -90,7 +89,7 @@ function renderRoute() {
   const research = route === "research" || route.startsWith("research/")
   const view = research ? "research" : "investment"
   const issuer = research && snapshot.issuers.find((item) => route === `research/${encodeURIComponent(item.id)}`)
-  const title = research ? "Recherche" : "Investment"
+  const title = research ? "Research" : "Investment"
   document.title = `Euroland · ${issuer ? issuer.name : title}`
   document.querySelectorAll<HTMLElement>("nav [data-view]").forEach((item) => {
     if (item.dataset.view === view) item.setAttribute("aria-current", "page")
@@ -99,23 +98,22 @@ function renderRoute() {
 
   if (issuer) renderIssuer(issuer)
   else if (route.startsWith("research/")) {
-    content.innerHTML = '<div class="heading"><h1>Émetteur introuvable</h1></div><a class="button" href="#research">Revenir à la recherche</a>'
+    content.innerHTML = '<div class="heading"><h1>Issuer not found</h1></div><a class="button" href="#research">Back to research</a>'
   } else if (research) renderResearch(snapshot)
   else renderInvestment(content, snapshot)
 }
 
 async function load() {
   content.setAttribute("aria-busy", "true")
-  content.innerHTML = '<p role="status">Chargement des données…</p>'
+  content.innerHTML = '<p role="status">Loading data…</p>'
   try {
     const response = await fetch(new URL("api/workshop.json", document.baseURI))
     if (!response.ok) throw new Error(`HTTP ${response.status}`)
     snapshot = await response.json() as WorkshopSnapshot
-    asOf.textContent = `Marché · ${date(snapshot.marketAsOf)}`
     renderRoute()
   } catch {
     snapshot = undefined
-    content.innerHTML = '<h1>Données indisponibles</h1><p role="alert">Le tableau de bord n’a pas pu charger les données.</p><button id="retry" type="button">Réessayer</button>'
+    content.innerHTML = '<h1>Data unavailable</h1><p role="alert">Could not load the dashboard.</p><button id="retry" type="button">Retry</button>'
     content.querySelector("#retry")?.addEventListener("click", () => void load())
   } finally {
     content.setAttribute("aria-busy", "false")
