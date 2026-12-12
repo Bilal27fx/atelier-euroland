@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Données et kit de départ pour l’atelier Euroland de Centrale Marseille.">
+  <title>Euroland · Atelier de recherche agentique</title>
+  <script type="module" src="/src/main.ts"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">Centrale Marseille · Atelier</p>
+      <h1>Euroland</h1>
+      <p class="intro">Quels émetteurs mettriez-vous à l’ordre du jour du prochain comité d’investissement ?</p>
+      <a class="button" href="#sources">Explorer les données</a>
+    </header>
+    <section id="sources" aria-labelledby="sources-title">
+      <h2 id="sources-title">Jeu de données de départ</h2>
+      <p id="status" role="status">Vérification des fichiers…</p>
+      <div class="sources">
+        <article>
+          <h3>Fonds</h3>
+          <p>Les émetteurs détenus et leur poids dans Euroland.</p>
+          <p class="count" id="fund-count"></p>
+          <a data-file="fund" download href="./data/demo/fund.csv">Télécharger le CSV du fonds</a>
+        </article>
+        <article>
+          <h3>Benchmark</h3>
+          <p>Les constituants et leurs poids de référence.</p>
+          <p class="count" id="benchmark-count"></p>
+          <a data-file="benchmark" download href="./data/demo/benchmark.csv">Télécharger le CSV du benchmark</a>
+        </article>
+        <article>
+          <h3>Univers</h3>
+          <p>Les émetteurs, quelques indicateurs et des événements datés.</p>
+          <p class="count" id="universe-count"></p>
+          <a data-file="universe" download href="./data/demo/universe.csv">Télécharger le CSV de l’univers</a>
+        </article>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
