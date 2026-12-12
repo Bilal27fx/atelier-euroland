@@ -29,7 +29,7 @@ npm run build
 
 ## Données
 
-Les fichiers publics actuels sont synthétiques. Le [dictionnaire](docs/donnees.md) précise les colonnes, leurs unités et le traitement des données manquantes. Placez les exports dont l’usage est limité dans `data/local/`, en dehors du front public et selon les droits des sources. Gardez les clés de modèle dans l’environnement de votre serveur ou de votre script local.
+Les [CSV de recherche](data/research/) sont inclus dans le clone. Ils donnent les indicateurs de synthèse des 209 émetteurs et les poids des 211 constituants du benchmark. Les positions d’Euroland sont indisponibles dans cet export. La page de démarrage utilise un jeu synthétique. Le [dictionnaire](docs/donnees.md) précise les colonnes, leurs unités et le traitement des données manquantes. Placez les exports dont l’usage est limité dans `data/local/`, en dehors du front public et selon les droits des sources. Gardez les clés de modèle dans l’environnement de votre serveur ou de votre script local.
 
 ## Publier une démo
 
