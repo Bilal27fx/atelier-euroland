@@ -1,8 +1,10 @@
-# Atelier de recherche agentique
+# Atelier comité d’investissement
 
-Kit de démarrage pour l’atelier de recherche agentique de Centrale Marseille.
+Kit de démarrage de l’atelier de Centrale Marseille.
 
-**Sujet** : vous préparez le prochain comité d’investissement d’un fonds d’exercice. À partir du portefeuille d’exercice, du benchmark et de l’univers fournis, construisez un système agentique qui aide le gérant à décider quels émetteurs approfondir. Le choix de l’architecture, des outils métier et de l’interface appartient à l’équipe.
+**Sujet** : vous préparez le prochain comité d’investissement d’un fonds d’exercice. À partir du portefeuille, du benchmark et de l’univers fournis, construisez ce qui aidera le mieux le gérant à décider quels émetteurs approfondir. La forme est libre : tableau de bord, analyse, modèle quantitatif, outil avec ou sans IA. L’approche, les outils et l’interface appartiennent à l’équipe.
+
+Le kit fournit un point de départ : les données, une API Python qui les sert et un tableau de bord. Vous pouvez le prolonger, le remplacer ou repartir de zéro.
 
 ## Démarrer
 
@@ -37,14 +39,14 @@ npm run build
 
 ## Données
 
-Les [CSV de recherche](data/research/) sont inclus dans le clone. Ils donnent les indicateurs de synthèse des 209 émetteurs et les poids des 211 constituants du benchmark. Le fichier [positions.csv](data/research/positions.csv) contient 12 positions fictives. Le portefeuille est entièrement fictif. Le [dictionnaire](data/research/README.md) précise les colonnes, leurs unités et le traitement des données manquantes. Placez les exports dont l’usage est limité dans `data/local/`, en dehors du front public et selon les droits des sources. Gardez les clés de modèle dans l’environnement de votre serveur ou de votre script local.
+Les [CSV de recherche](data/research/) sont inclus dans le clone. Ils donnent les indicateurs de synthèse des 209 émetteurs et les poids des 211 constituants du benchmark. Le fichier [positions.csv](data/research/positions.csv) contient 12 positions fictives. Le portefeuille est entièrement fictif. Le [dictionnaire](data/research/README.md) précise les colonnes, leurs unités et le traitement des données manquantes. Placez les exports dont l’usage est limité dans `data/local/`, en dehors du front public et selon les droits des sources. Gardez les clés d’API (modèles, fournisseurs de données) dans l’environnement de votre serveur ou de votre script local, jamais dans le code.
 
 ## Publier une démo
 
 Sur votre fork public, le propriétaire active **Actions**, puis choisit **GitHub Actions** dans **Settings → Pages → Build and deployment → Source**. Dans **Actions → Déployer sur GitHub Pages**, lancez **Run workflow** sur `main`.
 
-Le job publie le dossier `dist/`. Son résultat contient le lien public. Les merges suivants dans `main` redéploient le front. GitHub Pages sert des fichiers statiques. Pendant le build, le backend génère `dist/api/workshop.json` avec la même structure que l’API locale. Le front lit ce fichier dans la démo publiée. Faites tourner les appels à un modèle avec une clé depuis un serveur local pour la soutenance. Si vous publiez un scénario préenregistré, indiquez-le dans votre interface.
+Le job publie le dossier `dist/`. Son résultat contient le lien public. Les merges suivants dans `main` redéploient le front. GitHub Pages sert des fichiers statiques. Pendant le build, le backend génère `dist/api/workshop.json` avec la même structure que l’API locale. Le front lit ce fichier dans la démo publiée. Pour la soutenance, faites tourner en local les appels qui demandent une clé. Si vous publiez un scénario préenregistré, indiquez-le dans votre interface.
 
 ## Soutenance de janvier
 
-Faites tourner votre système sur une question concrète. Montrez ce que le gérant peut en tirer, comment vérifier une affirmation importante et quelle décision d’architecture a le plus compté. Pour la séance de démarrage, visez un premier parcours utilisable et une PR qui permet de reprendre le travail.
+Montrez votre travail sur une question concrète : ce que le gérant peut en tirer, comment vérifier une affirmation importante et quel choix a le plus compté. Pour la séance de démarrage, visez un premier parcours utilisable et une PR qui permet de reprendre le travail.
