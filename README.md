@@ -17,9 +17,8 @@ Ouvrez l’adresse locale affichée par Vite. **Investment** compare le portefeu
 
 | Dossier | Rôle |
 | --- | --- |
-| `frontend/` | Navigation, tableau de bord et fiches émetteurs |
+| `frontend/` | Navigation, tableau de bord, fiches émetteurs et types du JSON de l’API |
 | `backend/` | API Python, validation des CSV, calcul des expositions et export JSON |
-| `shared/` | Contrat de données commun au front et au backend |
 | `data/research/` | Instantané CSV et dictionnaire |
 
 Pour lancer seulement l’API, utilisez `npm run dev:backend`, puis ouvrez `http://127.0.0.1:4178/api/workshop.json`.

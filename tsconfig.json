@@ -18,8 +18,6 @@
   "include": [
     "frontend",
     "backend",
-    "shared",
-    "scripts",
     "test",
     "vite.config.ts"
   ]

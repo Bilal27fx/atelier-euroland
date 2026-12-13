@@ -1,4 +1,4 @@
-import type { Issuer, WorkshopSnapshot } from "../shared/workshop.ts"
+import type { Issuer, WorkshopSnapshot } from "./types.ts"
 import { change, countryName, date, escape, label, quantity, webUrl } from "./format.ts"
 import { renderInvestment } from "./investment.ts"
 import { connectTable, issuerLink, metric } from "./view.ts"

@@ -7,7 +7,7 @@
     "node": "24.x"
   },
   "scripts": {
-    "dev": "node scripts/dev.ts",
+    "dev": "vite",
     "typecheck": "tsc --noEmit",
     "test": "python3 -m unittest discover -s test",
     "build": "npm run typecheck && vite build && python3 -m backend --export",

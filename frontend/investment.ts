@@ -1,4 +1,4 @@
-import type { Exposure, WorkshopSnapshot } from "../shared/workshop.ts"
+import type { Exposure, WorkshopSnapshot } from "./types.ts"
 import { countryName, escape, quantity } from "./format.ts"
 import { connectTable, issuerLink, metric } from "./view.ts"
 
