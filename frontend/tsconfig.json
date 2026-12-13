@@ -16,9 +16,6 @@
     "allowImportingTsExtensions": true
   },
   "include": [
-    "frontend",
-    "backend",
-    "test",
-    "vite.config.ts"
+    "."
   ]
 }

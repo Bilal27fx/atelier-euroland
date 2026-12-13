@@ -1,6 +1,9 @@
 import { spawn } from "node:child_process"
+import { dirname } from "node:path"
 import { defineConfig, type Plugin } from "vite"
 
+const frontend = import.meta.dirname
+const repo = dirname(frontend)
 const apiPort = 4178
 
 // En dev, Vite lance l’API Python et lui transmet /api.
@@ -9,6 +12,7 @@ const pythonApi = (): Plugin => ({
   apply: "serve",
   configureServer(server) {
     const api = spawn("python3", ["-m", "backend", "--port", String(apiPort)], {
+      cwd: repo,
       stdio: ["ignore", "ignore", "inherit"],
     })
     server.httpServer?.once("close", () => api.kill())
@@ -17,10 +21,10 @@ const pythonApi = (): Plugin => ({
 })
 
 export default defineConfig({
-  root: "frontend",
+  root: frontend,
   base: "./",
   publicDir: false,
   plugins: [pythonApi()],
   server: { proxy: { "/api": `http://127.0.0.1:${apiPort}` } },
-  build: { outDir: "../dist", emptyOutDir: true },
+  build: { outDir: `${repo}/dist`, emptyOutDir: true },
 })

@@ -6,3 +6,4 @@ data/local/
 
 __pycache__/
 *.pyc
+.impeccable/
