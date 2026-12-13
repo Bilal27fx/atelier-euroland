@@ -13,7 +13,7 @@ function sectorPanel(rows: Exposure[]) {
       <ul class="exposure-list sectors">${rows.map((row) => {
         const name = escape(sectorName(row.key))
         const size = Math.abs(row.activeWeight) / scale * 50
-        const tip = `Euroland ${quantity(row.fundWeight, "%")} · MSCI EMU ${quantity(row.benchmarkWeight, "%")}`
+        const tip = `Portfolio ${quantity(row.fundWeight, "%")} · Benchmark ${quantity(row.benchmarkWeight, "%")}`
         return `<li title="${tip}">
           <span>${name}<span class="visually-hidden"> · ${tip}</span></span>
           <span class="diverging-track" aria-hidden="true"><i style="left:${row.activeWeight < 0 ? 50 - size : 50}%;width:${size}%"></i></span>
@@ -31,7 +31,7 @@ function countryPanel(rows: Exposure[]) {
       <header class="panel-header panel-heading"><h2 id="country-title">Country exposure</h2><span class="unit">%</span></header>
       <div class="country-exposures">
         <table class="country-table">
-          <thead><tr><th scope="col">Country</th><th aria-hidden="true"></th><th scope="col" class="number"><i aria-hidden="true" class="fund-mark"></i>Euroland</th><th scope="col" class="number"><i aria-hidden="true" class="benchmark-mark"></i>MSCI EMU</th></tr></thead>
+          <thead><tr><th scope="col">Country</th><th aria-hidden="true"></th><th scope="col" class="number"><i aria-hidden="true" class="fund-mark"></i>Portfolio</th><th scope="col" class="number"><i aria-hidden="true" class="benchmark-mark"></i>Benchmark</th></tr></thead>
           <tbody>${rows.map((row) => `<tr>
             <th scope="row">${escape(countryName(row.key))}</th>
             <td aria-hidden="true"><span class="country-bars"><i class="fund-mark" style="width:${row.fundWeight / scale * 100}%"></i>
@@ -49,22 +49,22 @@ export function renderInvestment(content: HTMLElement, data: WorkshopSnapshot) {
   content.innerHTML = `
     <div class="heading investment-heading">
       <div><h1>${escape(data.fund.name)}</h1>${portfolio.simulated ? '<p>Simulated portfolio</p>' : ""}</div>
-      <dl class="reference"><div><dt>Benchmark</dt><dd>${escape(benchmark.name)} <span>· iShares CSEMU</span></dd></div>
+      <dl class="reference"><div><dt>Benchmark</dt><dd>${escape(benchmark.name)}</dd></div>
       </dl>
     </div>
     <dl class="metrics" aria-label="Portfolio and benchmark statistics">
       ${metric("Positions", quantity(portfolio.positions.length))}
       ${metric("Total weight", quantity(portfolio.totalWeight, "%"))}
-      ${metric("MSCI EMU constituents", quantity(benchmark.constituents.length))}
+      ${metric("Benchmark constituents", quantity(benchmark.constituents.length))}
       ${metric("FMP coverage", `${benchmark.matched} / ${benchmark.constituents.length}`)}
     </dl>
     <div class="book-grid">
       <section class="panel book-panel" aria-labelledby="holdings-title">
         <header class="panel-header panel-heading">
-          <h2 id="holdings-title">Euroland holdings</h2>
+          <h2 id="holdings-title">Portfolio holdings</h2>
           <div class="segments" role="group" aria-label="Holdings view">
             <button type="button" aria-pressed="true" data-book="fund">Portfolio</button>
-            <button type="button" aria-pressed="false" data-book="benchmark">MSCI EMU</button>
+            <button type="button" aria-pressed="false" data-book="benchmark">Benchmark</button>
           </div>
         </header>
         <div id="book-table"></div>
@@ -80,12 +80,12 @@ export function renderInvestment(content: HTMLElement, data: WorkshopSnapshot) {
   const buttons = content.querySelectorAll<HTMLButtonElement>("[data-book]")
 
   function drawTable(showBenchmark: boolean) {
-    title.textContent = showBenchmark ? "Benchmark constituents" : "Euroland holdings"
+    title.textContent = showBenchmark ? "Benchmark constituents" : "Portfolio holdings"
     buttons.forEach((button) => {
       button.setAttribute("aria-pressed", String((button.dataset.book === "benchmark") === showBenchmark))
     })
     const extraColumns = showBenchmark ? ""
-      : '<th scope="col" class="number">MSCI EMU</th><th scope="col" class="number">Active weight</th>'
+      : '<th scope="col" class="number">Benchmark</th><th scope="col" class="number">Active weight</th>'
     composition.innerHTML = `
       <div class="table-scroll" tabindex="0" role="region" aria-label="${title.textContent}">
         <table class="book-table"><thead><tr><th scope="col">Issuer</th><th scope="col" class="book-classification">Sector</th>

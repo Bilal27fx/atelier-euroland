@@ -1,8 +1,8 @@
-# Atelier Euroland
+# Atelier de recherche agentique
 
 Kit de démarrage pour l’atelier de recherche agentique de Centrale Marseille.
 
-**Sujet** : vous préparez le prochain comité d’investissement du fonds Euroland. À partir du portefeuille d’exercice, du benchmark et de l’univers fournis, construisez un système agentique qui aide le gérant à décider quels émetteurs approfondir. Le choix de l’architecture, des outils métier et de l’interface appartient à l’équipe.
+**Sujet** : vous préparez le prochain comité d’investissement d’un fonds d’exercice. À partir du portefeuille d’exercice, du benchmark et de l’univers fournis, construisez un système agentique qui aide le gérant à décider quels émetteurs approfondir. Le choix de l’architecture, des outils métier et de l’interface appartient à l’équipe.
 
 ## Démarrer
 
@@ -13,7 +13,7 @@ npm ci
 npm run dev
 ```
 
-Ouvrez l’adresse locale affichée par Vite. **Investment** compare le portefeuille fictif Euroland au MSCI EMU par titre, secteur et pays. **Recherche** permet de filtrer l’univers et d’ouvrir les fiches FMP. En local, Vite démarre avec le serveur de données et lui transmet la requête `/api/workshop.json`.
+Ouvrez l’adresse locale affichée par Vite. **Investment** compare le portefeuille fictif à son indice de référence par titre, secteur et pays. **Research** permet de filtrer l’univers et d’ouvrir les fiches FMP. En local, Vite démarre avec le serveur de données et lui transmet la requête `/api/workshop.json`.
 
 | Dossier | Rôle |
 | --- | --- |
@@ -38,7 +38,7 @@ npm run build
 
 ## Données
 
-Les [CSV de recherche](data/research/) sont inclus dans le clone. Ils donnent les indicateurs de synthèse des 209 émetteurs et les poids des 211 constituants du benchmark. Le fichier [positions.csv](data/research/positions.csv) contient 12 positions fictives. Les positions réelles d’Euroland sont indisponibles dans cet export. Le [dictionnaire](data/research/README.md) précise les colonnes, leurs unités et le traitement des données manquantes. Placez les exports dont l’usage est limité dans `data/local/`, en dehors du front public et selon les droits des sources. Gardez les clés de modèle dans l’environnement de votre serveur ou de votre script local.
+Les [CSV de recherche](data/research/) sont inclus dans le clone. Ils donnent les indicateurs de synthèse des 209 émetteurs et les poids des 211 constituants du benchmark. Le fichier [positions.csv](data/research/positions.csv) contient 12 positions fictives. Le portefeuille est entièrement fictif. Le [dictionnaire](data/research/README.md) précise les colonnes, leurs unités et le traitement des données manquantes. Placez les exports dont l’usage est limité dans `data/local/`, en dehors du front public et selon les droits des sources. Gardez les clés de modèle dans l’environnement de votre serveur ou de votre script local.
 
 ## Publier une démo
 

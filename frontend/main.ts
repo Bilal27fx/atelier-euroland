@@ -26,7 +26,7 @@ function renderResearch(data: WorkshopSnapshot) {
         <label>Country<select id="country"><option value="">All countries</option>${countries.map((country) => `<option value="${escape(country)}">${escape(countryName(country))}</option>`).join("")}</select></label>
       </div>
       <div class="table-scroll" tabindex="0" role="region" aria-label="Research universe">
-        <table><thead><tr><th scope="col">Issuer</th><th scope="col">Sector</th><th class="number" scope="col">Price</th><th class="number" scope="col">1Y return</th><th class="number" scope="col">vs MSCI EMU</th><th class="number" scope="col">MSCI EMU weight</th></tr></thead><tbody></tbody></table>
+        <table><thead><tr><th scope="col">Issuer</th><th scope="col">Sector</th><th class="number" scope="col">Price</th><th class="number" scope="col">1Y return</th><th class="number" scope="col">vs benchmark</th><th class="number" scope="col">Benchmark weight</th></tr></thead><tbody></tbody></table>
       </div>
       <div class="pagination"></div>
     </section>`
@@ -64,7 +64,7 @@ function renderIssuer(issuer: Issuer) {
       ${metric("Last close", quantity(issuer.close, issuer.currency ?? ""), date(issuer.closeDate))}
       ${metric("1M return", change(issuer.return1m))}
       ${metric("1Y return", change(issuer.return1y))}
-      ${metric("vs MSCI EMU", change(issuer.vsBenchmark, "pts"), issuer.vsBenchmarkSince ? `Since ${date(issuer.vsBenchmarkSince)}` : "")}
+      ${metric("vs benchmark", change(issuer.vsBenchmark, "pts"), issuer.vsBenchmarkSince ? `Since ${date(issuer.vsBenchmarkSince)}` : "")}
     </dl>
     <div class="issuer-grid">
       <section class="panel" aria-labelledby="fundamentals-title">
@@ -75,8 +75,8 @@ function renderIssuer(issuer: Issuer) {
           ${metric("Net debt / EBITDA", quantity(issuer.netDebtToEbitda, "×"))}
           ${metric("Revenue growth", change(issuer.revenueGrowth))}
           ${metric("Operating margin", quantity(issuer.operatingMargin, "%"))}
-          ${metric("MSCI EMU weight", quantity(issuer.benchmarkWeight, "%"))}
-          ${metric("Simulated Euroland weight", quantity(issuer.fundWeight ?? "0", "%"))}
+          ${metric("Benchmark weight", quantity(issuer.benchmarkWeight, "%"))}
+          ${metric("Simulated portfolio weight", quantity(issuer.fundWeight ?? "0", "%"))}
         </dl>
       </section>
       <section class="panel news"><h2>Latest news</h2>${newsStory}</section>
@@ -90,7 +90,7 @@ function renderRoute() {
   const view = research ? "research" : "investment"
   const issuer = research && snapshot.issuers.find((item) => route === `research/${encodeURIComponent(item.id)}`)
   const title = research ? "Research" : "Investment"
-  document.title = `Euroland · ${issuer ? issuer.name : title}`
+  document.title = `Workshop · ${issuer ? issuer.name : title}`
   document.querySelectorAll<HTMLElement>("nav [data-view]").forEach((item) => {
     if (item.dataset.view === view) item.setAttribute("aria-current", "page")
     else item.removeAttribute("aria-current")

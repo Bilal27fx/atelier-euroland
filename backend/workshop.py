@@ -162,7 +162,7 @@ def load_workshop(folder=DATA_DIR):
     constituents.sort(key=lambda row: -Decimal(row["weight"]))
     positions.sort(key=lambda row: -Decimal(row["weight"]))
     return {
-        "fund": {"name": "Euroland"},
+        "fund": {"name": "Model portfolio"},
         "marketAsOf": max((row["closeDate"] for row in issuers.values() if row["closeDate"]), default=None),
         "portfolio": {
             "simulated": True,
@@ -174,7 +174,7 @@ def load_workshop(folder=DATA_DIR):
             },
         },
         "benchmark": {
-            "name": "MSCI EMU",
+            "name": "Reference index",
             "asOf": "2026-12-10",
             "totalWeight": float(sum(Decimal(row["weight"]) for row in constituents)),
             "matched": sum(row["issuerId"] is not None for row in constituents),
