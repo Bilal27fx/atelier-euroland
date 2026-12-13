@@ -8,7 +8,7 @@
 
 Les fichiers sont en CSV UTF-8. Joignez-les sur `issuer_id`. Une valeur vide signifie que la donnée est indisponible. `weight_pct` et les colonnes `*Percent` sont exprimées en pourcentage. `vsBenchmarkPoints` est exprimé en points de pourcentage et les ratios `*ToEbitda` en multiples. Le prix de clôture est en devise locale.
 
-Sources : Financial Modeling Prep pour les données émetteur, les chiffres de marché et les actualités. iShares CSEMU pour la composition de référence. Les positions d’Euroland sont indisponibles dans cet export.
+Sources : Financial Modeling Prep pour les données émetteur, les chiffres de marché et les actualités. Un ETF indiciel pour la composition de référence. Le portefeuille est entièrement fictif.
 
 ## Remplacer le portefeuille
 

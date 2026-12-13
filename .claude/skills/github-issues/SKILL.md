@@ -1,6 +1,6 @@
 ---
 name: github-issues
-description: Créer ou consulter une issue dans le fork de l’équipe Euroland.
+description: Créer ou consulter une issue dans le fork de l’équipe.
 ---
 
 1. Vérifiez le remote avec `git remote get-url origin` et la connexion avec `gh auth status`.

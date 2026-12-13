@@ -5,7 +5,7 @@ from .workshop import export_snapshot, load_workshop
 
 
 def main():
-    parser = argparse.ArgumentParser(description="API et export statique Euroland")
+    parser = argparse.ArgumentParser(description="API et export statique de l’atelier")
     parser.add_argument("--port", type=int, default=4178)
     parser.add_argument("--export", action="store_true")
     args = parser.parse_args()
