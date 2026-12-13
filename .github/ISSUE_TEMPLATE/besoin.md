@@ -1,6 +1,6 @@
 ---
-name: Besoin métier
-about: Décrire une question à résoudre pour le fonds d’exercice
+name: Besoin
+about: Décrire un besoin du projet de l’équipe
 ---
 
 ## Question et utilisateur

@@ -1,4 +1,4 @@
-# Atelier comité d’investissement
+# Kit de l’atelier
 
 Lisez le README et le dictionnaire des données avant de proposer un changement. Ouvrez les issues et les pull requests dans le fork de l’équipe, avec son nom GitHub explicite.
 

@@ -1,10 +1,10 @@
-# Atelier comité d’investissement
+# Kit de l’atelier
 
 Kit de démarrage de l’atelier de Centrale Marseille.
 
-**Sujet** : vous préparez le prochain comité d’investissement d’un fonds d’exercice. À partir du portefeuille, du benchmark et de l’univers fournis, construisez ce qui aidera le mieux le gérant à décider quels émetteurs approfondir. La forme est libre : tableau de bord, analyse, modèle quantitatif, outil avec ou sans IA. L’approche, les outils et l’interface appartiennent à l’équipe.
+**Sujet libre** : chaque équipe choisit son projet, son approche, ses outils et son interface.
 
-Le kit fournit un point de départ : les données, une API Python qui les sert et un tableau de bord. Vous pouvez le prolonger, le remplacer ou repartir de zéro.
+Le kit est un point de départ facultatif : un jeu de données de marché avec un portefeuille fictif, une API Python qui les sert et un tableau de bord d’exemple. Vous pouvez le prolonger, le détourner ou repartir de zéro.
 
 ## Démarrer
 
@@ -49,4 +49,4 @@ Le job publie le dossier `dist/`. Son résultat contient le lien public. Les mer
 
 ## Soutenance de janvier
 
-Montrez votre travail sur une question concrète : ce que le gérant peut en tirer, comment vérifier une affirmation importante et quel choix a le plus compté. Pour la séance de démarrage, visez un premier parcours utilisable et une PR qui permet de reprendre le travail.
+Présentez votre projet sur un cas concret : le problème choisi, ce que vous avez construit, comment vérifier un résultat important et quel choix a le plus compté. Pour la séance de démarrage, visez un premier parcours utilisable et une PR qui permet de reprendre le travail.
