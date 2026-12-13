@@ -8,7 +8,7 @@ Le kit est un point de départ facultatif : un jeu de données de marché avec
 
 ## Démarrer
 
-Formez un binôme ou un trinôme, créez un fork pour l’équipe et invitez vos coéquipiers. Clonez ce fork et ouvrez le dossier dans Orca. Utilisez Node.js 24, npm et Python 3.9 ou supérieur (commande `python3`). Le backend utilise la bibliothèque standard de Python.
+Dans chaque groupe, une personne crée un fork pour le groupe et invite les autres membres. Clonez ce fork et ouvrez le dossier dans Orca. Utilisez Node.js 24, npm et Python 3.9 ou supérieur (commande `python3`). Le backend utilise la bibliothèque standard de Python.
 
 ```sh
 npm ci
