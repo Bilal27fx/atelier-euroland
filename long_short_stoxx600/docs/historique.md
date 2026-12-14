@@ -233,7 +233,9 @@ Autres résultats de la validation glissante (fiche, p. 7) :
 - La conversion du notebook (§6, cellule 12) utilise des taux de change mensuels lus dans `benchmark_monthly.csv` (§2).
 - Seul `benchmark_monthly.csv` manque dans `data/stoxx600_extraction/`. Les taux de change, eux, sont dans le dépôt : `factors_monthly.csv.gz` contient une colonne `fx_trd_per_eur`.
   - Cette colonne donne, pour chaque titre et chaque mois, le nombre d'unités de la devise de cotation pour 1 EUR.
-  - Exemples au 29 janvier 2010 : 1,0 pour les titres en EUR, 10,2327 pour un titre en SEK (AAK.ST), 0,867 pour un titre coté en GBp (AAF.L). Vérifié dans le fichier le 14 décembre 2026.
+  - Exemples au 29 janvier 2010 : 1,0 pour les titres en EUR, 10,2327 pour un titre en SEK (AAK.ST), 0,867 pour AAF.L. Vérifié dans le fichier le 14 décembre 2026.
+  - Pour les titres de Londres cotés en pence (GBp), la valeur est en **GBP pour 1 EUR**, et non en pence. Exemple : 0,867 pour AAF.L.
+  - Les rendements convertis n'en dépendent pas, puisque seul le rapport FX(t−1) / FX(t) compte. Le libellé de l'unité doit toutefois dire GBP.
   - `benchmark_daily.csv.gz` n'a pas de colonne de change. Ses colonnes sont `date, stoxx600, stoxx600_ret, rf_rate_pct, rf_source, rf_ret, rf_index`.
 - **Conversion prévue.** Le backend convertira chaque titre avec la colonne `fx_trd_per_eur` et la formule de la cellule 12 du notebook (§6) : rendement en EUR = (1 + r local) × FX(t−1) / FX(t) − 1.
   - FX est exprimé en devise locale pour 1 EUR.
