@@ -1,0 +1,231 @@
+"""Helpers des tests de non-régression du projet long/short bêta-neutre STOXX 600.
+
+Ce module n'est pas un test (son nom ne commence pas par « test ») : il regroupe
+- les valeurs de référence de la fiche PDF, avec la page où elles figurent ;
+- le calcul des statistiques de performance à partir de resultats/rets_v3.csv,
+  en bibliothèque standard seulement (aucune dépendance à numpy ou pandas) ;
+- la lecture des paramètres figés de la cellule de paramètres du notebook ;
+- l'exécution du moteur quotidien exact du notebook (sections 21 à 26) pour les
+  frais et le turnover, qui exige numpy et pandas.
+
+Unités : rendements en décimal par mois (rets_v3.csv) ; rendement, volatilité et
+max drawdown en décimal (0.22 = 22 %) ; frais en % du capital par an ; turnover en
+multiple du capital par an. Provenance : données Yahoo Finance extraites le
+9 décembre 2026, moteur long_short_engine_v3.ipynb.
+"""
+
+import ast
+import contextlib
+import csv
+import io
+import json
+import math
+import os
+import statistics
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+PROJET = ROOT / "long_short_stoxx600"
+NOTEBOOK = PROJET / "notebooks" / "long_short_engine_v3.ipynb"
+RETS_V3 = PROJET / "resultats" / "rets_v3.csv"
+FICHE = "long_short_stoxx600/fiche/Fiches descriptives des stratégies long short bêta-neutres STOXX 600.pdf"
+DONNEES_SYNTHETIQUES = PROJET / "tests" / "testdata_synthetique.tar.gz"
+PROVENANCE = "données Yahoo Finance extraites le 9 décembre 2026, moteur long_short_engine_v3.ipynb"
+
+# Variable d'environnement qui pointe vers un dossier de CSV réels au format d'entrée
+# du moteur (prices_close*.csv avec les colonnes STOXX600 et RF_INDEX,
+# metrics_quarterly*.csv, risk_free*.csv). Les CSV de data/stoxx600_extraction/ ne
+# sont pas à ce format : voir le message de saut dans le test des frais.
+ENV_DONNEES_MOTEUR = "LS_STOXX600_DONNEES_MOTEUR"
+
+# ---------------------------------------------------------------------------
+# Chiffres de la fiche PDF (moteur quotidien exact, après frais, 2011-01 -> 2026-11)
+# ---------------------------------------------------------------------------
+# Les valeurs sont recopiées telles qu'imprimées, converties en décimal.
+FICHE_PERF = {
+    # page 1 (tableau du résumé), reprise page 3 (fiche A, « Performance »)
+    "A": {"sharpe": 1.201, "ret": 0.220, "vol": 0.175, "maxdd": -0.283, "beta": -0.05},
+    # page 1 (tableau du résumé), reprise page 5 (fiche B, « Performance »)
+    "B": {"sharpe": 1.231, "ret": 0.103, "vol": 0.077, "maxdd": -0.134, "beta": -0.02},
+    # page 1, colonne STOXX 600 (prix) : sert de contrôle de la série d'indice
+    "STOXX600": {"sharpe": 0.61, "ret": 0.081, "vol": 0.132, "maxdd": -0.230},
+}
+# Le Sharpe est imprimé 1,20 et 1,23 dans la fiche (page 1) ; la valeur à trois
+# décimales (1,201 et 1,231) est celle du moteur (section 25 du notebook).
+
+# page 5 (tableau « Frais annuels », ligne « Frais totaux »), en % du capital par an
+FICHE_FRAIS = {"A": 2.23, "B": 0.98}
+# page 1 et page 6 (« Turnover des jambes »), en multiple du capital par an
+FICHE_TURNOVER = {"A": 29.4, "B": 13.1}
+# page 3 et page 5 : pire mois (rendement mensuel total, décimal)
+FICHE_PIRE_MOIS = {"A": -0.242, "B": -0.111}
+# page 2 (graphique) : valeur finale du portefeuille, base 100
+FICHE_VALEUR_FINALE = {"A": 2368, "B": 473, "STOXX600": 345}
+# page 4 (fiche B) et page 5 (« Limites ») : exposition moyenne de B = 44 % du capital
+FICHE_EXPOSITION_MOYENNE_B = 0.44
+# page 5 (« Frais annuels ») : taux sans risque moyen crédité sur le capital, 0,61 %/an
+FICHE_RF_MOYEN = 0.0061
+# page 8 (« Hypothèses et paramètres ») : 191 mois, 2011-01 -> 2026-11
+FICHE_PERIODE = {"mois": 191, "debut": "2011-01", "fin": "2026-11"}
+
+# ---------------------------------------------------------------------------
+# Configurations figées des stratégies A et B
+# ---------------------------------------------------------------------------
+# Pages 2-3 (fiche A) et page 4 (fiche B). Les clés sont celles du dictionnaire
+# « candidat » du notebook (fonction decode, section 24 ; fin_run, section 22) :
+# lv = définition de la vol (variante « bêta » = bêta 1 an), mo = momentum
+# (« 12-1 & retour 1m » = 12 mois hors dernier mois, corrigé de 0,5 fois le dernier
+# mois), sc = pondération dans la jambe, hd = détention minimale (mois),
+# w = poids low_vol / div_yield / momentum, ovl = règle de réduction du risque.
+CONFIG_A = {"lv": "bêta", "mo": "12-1 & retour 1m", "sc": "invvol", "hd": 0, "w": (0.20, 0.35, 0.45), "ovl": None}
+CONFIG_B = dict(CONFIG_A, ovl=("vol", {"target": 0.06}))
+
+
+# ---------------------------------------------------------------------------
+# Statistiques à partir de rets_v3.csv (bibliothèque standard)
+# ---------------------------------------------------------------------------
+def lire_rets_v3(path=RETS_V3):
+    """Lit rets_v3.csv : date (AAAA-MM), A, B, STOXX600, RF, B_f ; rendements mensuels en décimal."""
+    with open(path, newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    cols = {k: [float(r[k]) for r in rows] for k in rows[0] if k != "date"}
+    cols["date"] = [r["date"] for r in rows]
+    return cols
+
+
+def max_drawdown(r):
+    """Même définition que max_drawdown du notebook (section 7) : valeur de départ 1, puis rendements composés."""
+    nav = peak = 1.0
+    pire = 0.0
+    for x in r:
+        nav *= 1.0 + x
+        peak = max(peak, nav)
+        pire = min(pire, nav / peak - 1.0)
+    return pire
+
+
+def stats(r, rf, bench):
+    """Reproduit fin_stats (section 22 du notebook) : Sharpe sur l'excès du taux sans risque,
+    rendement annualisé composé, volatilité de l'excès (ddof=1), max drawdown, bêta réalisé
+    contre l'indice en excès du taux sans risque."""
+    ex = [a - b for a, b in zip(r, rf)]
+    mk = [a - b for a, b in zip(bench, rf)]
+    n = len(r)
+    sd = statistics.stdev(ex)
+    nav = 1.0
+    for x in r:
+        nav *= 1.0 + x
+    me, mm = statistics.mean(ex), statistics.mean(mk)
+    beta = sum((e - me) * (m - mm) for e, m in zip(ex, mk)) / sum((m - mm) ** 2 for m in mk)
+    return {
+        "sharpe": me * 12 / (sd * math.sqrt(12)),
+        "ret": nav ** (12 / n) - 1,
+        "vol": sd * math.sqrt(12),
+        "maxdd": max_drawdown(r),
+        "beta": beta,
+        "valeur_finale": 100 * nav,
+        "pire_mois": min(r),
+    }
+
+
+# ---------------------------------------------------------------------------
+# Paramètres figés du notebook (lecture statique, bibliothèque standard)
+# ---------------------------------------------------------------------------
+def cellules_code(path=NOTEBOOK):
+    nb = json.loads(Path(path).read_text(encoding="utf-8"))
+    return ["".join(c["source"]) for c in nb["cells"] if c["cell_type"] == "code"]
+
+
+def parametres_notebook(path=NOTEBOOK):
+    """Valeurs littérales de la cellule de paramètres (section 1), lues avec ast sans exécuter le notebook."""
+    src = cellules_code(path)[0]
+    out = {}
+    for node in ast.parse(src).body:
+        if not isinstance(node, ast.Assign):
+            continue
+        try:
+            val = ast.literal_eval(node.value)
+        except ValueError:
+            # expressions comme 1 / 3 : on les évalue sans nom libre
+            val = eval(compile(ast.Expression(node.value), "<param>", "eval"), {"__builtins__": {}})
+        for tgt in node.targets:
+            if isinstance(tgt, ast.Name):
+                out[tgt.id] = val
+            elif isinstance(tgt, ast.Tuple):
+                for name, v in zip(tgt.elts, val):
+                    out[name.id] = v
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Moteur quotidien exact du notebook (exige numpy et pandas)
+# ---------------------------------------------------------------------------
+# Index (parmi les cellules de code) des cellules nécessaires au moteur des
+# sections 21 à 26, sans la grille des 9 576 candidats (sections 23-24), qui sert
+# seulement à choisir A et B : ici A et B sont donnés par CONFIG_A et CONFIG_B.
+#   0 paramètres, 1 import des CSV, 3 variables, 4 scores, 5 moteur, 6 statistiques,
+#   11 critères supplémentaires, 12 moteur v2, 22 couverture et moteur quotidien exact.
+CELLULES_MOTEUR = (0, 1, 3, 4, 5, 6, 11, 12, 22)
+# De ces cellules, on n'exécute que les définitions de fonctions (la cellule 6
+# affiche des tableaux qui exigent IPython et jinja2 ; seul max_drawdown sert).
+CELLULES_FONCTIONS_SEULES = (6,)
+CELLULE_FRAIS = 26  # section 26 : récap des frais et du turnover
+
+
+def _source(codes, k):
+    if k not in CELLULES_FONCTIONS_SEULES:
+        return codes[k]
+    arbre = ast.parse(codes[k])
+    arbre.body = [n for n in arbre.body if isinstance(n, ast.FunctionDef)]
+    return ast.unparse(arbre)
+
+
+def frais_et_turnover(data_dir):
+    """Exécute le moteur du notebook sur data_dir et renvoie, pour A et B :
+    frais totaux (% du capital par an), turnover des jambes (x capital par an),
+    composantes des frais, statistiques du moteur exact et exposition moyenne."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    codes = cellules_code()
+    code0 = codes[0].replace('DATA_DIR     = "."', f"DATA_DIR     = {str(data_dir)!r}")
+    if code0 == codes[0]:
+        raise RuntimeError("cellule de paramètres : DATA_DIR introuvable, le notebook a changé")
+    ns = {"__name__": "__main__"}
+    cwd = os.getcwd()
+    try:
+        os.chdir(data_dir)
+        with contextlib.redirect_stdout(io.StringIO()):
+            exec(compile(code0, "<cellule 0>", "exec"), ns)
+            for k in CELLULES_MOTEUR[1:]:
+                exec(compile(_source(codes, k), f"<cellule {k}>", "exec"), ns)
+            ns["CA"] = _candidat(ns, CONFIG_A)
+            ns["CB"] = _candidat(ns, CONFIG_B)
+            exec(compile(codes[CELLULE_FRAIS], f"<cellule {CELLULE_FRAIS}>", "exec"), ns)
+    finally:
+        os.chdir(cwd)
+    out = {}
+    for lab, c in (("A", ns["CA"]), ("B", ns["CB"])):
+        d = ns["OUT"][(lab, ns["FIN_TC_BPS"])]
+        t = ns["OUT"][(lab, "turnover")]
+        m = ns["fin_run"](c)["monthly"]
+        out[lab] = {
+            "frais": -d["(pour mémoire) Frais totaux"] * 100,
+            "spread": -d["- Spread bid-ask"] * 100,
+            "repo_40": -d[ns["K40"]] * 100,
+            "repo_ester": -d["- Repo : part ESTER"] * 100,
+            "couverture": -d["- Couverture (spread du future)"] * 100,
+            "turnover": t["turnover des jambes (x capital / an, moteur exact)"],
+            "facteur_moyen": t["réduction du risque : facteur moyen"],
+            "stats": ns["fin_stats"](m),
+            "mois": len(m),
+        }
+    return out
+
+
+def _candidat(ns, cfg):
+    ovl = None
+    if cfg["ovl"] is not None:
+        kind, p = cfg["ovl"]
+        ovl = ns["Overlay"](kind, **p)
+    return {"lv": cfg["lv"], "mo": cfg["mo"], "sc": cfg["sc"], "hd": cfg["hd"], "w": tuple(cfg["w"]), "ovl": ovl}
