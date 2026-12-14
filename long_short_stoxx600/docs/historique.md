@@ -25,7 +25,8 @@ Ce document retrace les étapes du projet, de la première version du moteur aux
 - **Provenance des données.**
   - Cours de clôture des titres et indice STOXX 600 en prix : Yahoo Finance, extraction du 9 décembre 2026 (`data/README.md`).
   - Taux sans risque : indice capitalisé €STR depuis le 2 octobre 2019, EONIA avant (notebook d'extraction v4, §5).
-  - Les cours sont en devise locale (`data/README.md`).
+  - Les cours bruts sont en devise locale (`data/README.md`).
+  - Les rendements sont exprimés en euros, titre par titre : c'est la décision du propriétaire du 14 décembre 2026. Voir le point de vigilance à l'étape 6.
 - **Trace des versions.** L'historique git ne contient qu'un seul commit pour ce dossier : `e00804e` (« Ajoute le projet long/short bêta-neutre STOXX 600 »). La branche `origin/long-short-stoxx600` ne contient pas d'autre version. Il n'existe pas de notebook v1 ou v2 séparé. Les étapes v1 et v2 sont décrites à partir des sections 1 à 20 du notebook v3, qui conservent leur code et leurs explications. **Le notebook v3 n'a pas de sorties enregistrées** : aucun résultat chiffré des étapes 1 à 3 n'est disponible dans le dépôt.
 
 ## 1. Moteur v1 : rebalancement mensuel, trois piliers
@@ -224,10 +225,15 @@ Autres résultats de la validation glissante (fiche, p. 7) :
 - Couverture du risque de change (fiche, p. 8).
 - Un univers sans biais du survivant (composition historique de l'indice). Question ouverte : aucune source de composition historique n'est identifiée dans le dépôt.
 
-**Écart à signaler sur les devises.**
-- La fiche indique que les rendements sont « convertis en euros sans couverture de change » (fiche, p. 8 et p. 10).
-- Le paramètre du notebook versionné est `CONVERT_TO_EUR = False`, c'est-à-dire des rendements en devise locale (notebook v3, §1 et « Hypothèses et limites »). Le `data/README.md` indique aussi des prix en devise locale.
-- Question ouverte : quelle convention a produit les chiffres de la fiche et de `rets_v3.csv` ?
+**Devise : décision du propriétaire du projet (14 décembre 2026).**
+- Tous les rendements sont en euros, titre par titre : chaque titre est converti en EUR, sans couverture de change. C'est aussi ce que dit la fiche (p. 8 et p. 10).
+
+**Point de vigilance : la convention des chiffres de référence n'est pas prouvée.**
+- Le notebook v3 versionné est réglé sur `CONVERT_TO_EUR = False`, c'est-à-dire en devise locale (notebook v3, §1 et « Hypothèses et limites »). Le `data/README.md` indique aussi des prix en devise locale.
+- La conversion du notebook (§6, cellule 12) utilise des taux de change mensuels lus dans `benchmark_monthly.csv` (§2).
+- Ce fichier est absent de `data/stoxx600_extraction/`. `benchmark_daily.csv.gz` n'a pas de colonne de change : ses colonnes sont `date, stoxx600, stoxx600_ret, rf_rate_pct, rf_source, rf_ret, rf_index`. Seul `quality_report.txt` cite une variable de change (`fx_trd_per_eur`).
+- On ne peut donc pas prouver, avec les fichiers du dépôt, que les chiffres de référence ont été produits avec la conversion en euros. Cela concerne le Sharpe de 1,20 pour A et de 1,23 pour B, `resultats/rets_v3.csv` et la fiche.
+- À faire : relancer le notebook v3 avec `CONVERT_TO_EUR = True` et le fichier de change, puis comparer à `rets_v3.csv`.
 
 ## Questions ouvertes
 
@@ -241,5 +247,5 @@ Autres résultats de la validation glissante (fiche, p. 7) :
 8. Dans sa version d'origine, le moteur v1 appliquait-il déjà le repo ESTER + 40 bps ?
 9. Origine des valeurs « demandées » de repo (ESTER + 40 bps) et de spread (4 bps) : la fiche ne dit pas par qui (fiche, p. 9).
 10. Sharpe en validation glissante (0,42 / 0,50) et attribution du pire mois de A à Abivax : présents dans la fiche, à confirmer en relançant le notebook v3 (§24, §25).
-11. Devises : euros non couverts (fiche) ou devise locale (notebook, `CONVERT_TO_EUR = False`) ?
+11. Devises : tranché par le propriétaire le 14 décembre 2026, rendements en euros titre par titre (voir l'étape 6). Il reste à vérifier que `rets_v3.csv` et les Sharpe 1,20 / 1,23 ont bien été produits avec `CONVERT_TO_EUR = True`. Le notebook versionné est réglé sur `False`, et le fichier de change `benchmark_monthly.csv` n'est pas dans le dépôt.
 12. Source possible d'une composition historique du STOXX 600 pour corriger le biais du survivant.

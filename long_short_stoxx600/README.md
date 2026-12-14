@@ -30,4 +30,7 @@ Le notebook versionné n'a pas de sorties enregistrées. Les résultats chiffré
 - **Chiffres en échantillon optimistes.** Les paramètres ont été choisis parmi 9 576 candidats sur l'historique qui les évalue. En validation glissante, le Sharpe tombe à 0,42 (A) et 0,50 (B), d'après la fiche, p. 7. Ces valeurs sont à reconfirmer en relançant le notebook.
 - **Biais du survivant.** L'univers est la composition actuelle du STOXX 600. Un portefeuille équipondéré de cet univers rend 14,5 %/an, contre 8,1 %/an pour l'indice de prix (fiche, p. 7).
 - **Un seul titre shorté.** Le pire mois de A, −24,2 % en juillet 2025 (`resultats/rets_v3.csv`), vient d'un seul titre shorté selon la fiche (p. 3). Il n'y a ni stop-loss sur les shorts ni coût d'emprunt par titre.
-- **Devises.** La fiche parle de rendements en euros non couverts. Le notebook est réglé en devise locale (`CONVERT_TO_EUR = False`). L'écart est à trancher.
+- **Devise.** Le propriétaire a décidé le 14 décembre 2026 que tous les rendements sont en euros, titre par titre (convertis en EUR, sans couverture).
+  - Le notebook versionné est pourtant réglé sur `CONVERT_TO_EUR = False`.
+  - Le fichier de change qu'il lit, `benchmark_monthly.csv`, n'est pas dans le dépôt.
+  - Il faut donc vérifier que `rets_v3.csv` et les Sharpe 1,20 / 1,23 ont bien été produits avec la conversion. Voir [`docs/historique.md`](docs/historique.md), étape 6.
