@@ -1,6 +1,7 @@
 import type { Issuer, WorkshopSnapshot } from "./types.ts"
 import { change, countryName, date, escape, label, quantity, webUrl } from "./format.ts"
 import { renderInvestment } from "./investment.ts"
+import { renderStrategies } from "./strategies/view.ts"
 import { connectTable, issuerLink, metric } from "./view.ts"
 
 const content = document.querySelector<HTMLElement>("#content")!
@@ -83,18 +84,34 @@ function renderIssuer(issuer: Issuer) {
     </div>`
 }
 
+function setCurrent(view: string) {
+  document.querySelectorAll<HTMLElement>("nav [data-view]").forEach((item) => {
+    if (item.dataset.view === view) item.setAttribute("aria-current", "page")
+    else item.removeAttribute("aria-current")
+  })
+}
+
 function renderRoute() {
-  if (!snapshot) return
   const route = location.hash.slice(1)
+  // L’onglet Stratégies a sa propre API : il ne dépend pas de workshop.json.
+  if (route === "strategies") {
+    document.title = "Workshop · Stratégies"
+    setCurrent("strategies")
+    renderStrategies(content)
+    return
+  }
+  if (!snapshot) {
+    setCurrent(route.startsWith("research") ? "research" : "investment")
+    if (loadFailed) showUnavailable()
+    else content.innerHTML = '<p role="status">Loading data…</p>'
+    return
+  }
   const research = route === "research" || route.startsWith("research/")
   const view = research ? "research" : "investment"
   const issuer = research && snapshot.issuers.find((item) => route === `research/${encodeURIComponent(item.id)}`)
   const title = research ? "Research" : "Investment"
   document.title = `Workshop · ${issuer ? issuer.name : title}`
-  document.querySelectorAll<HTMLElement>("nav [data-view]").forEach((item) => {
-    if (item.dataset.view === view) item.setAttribute("aria-current", "page")
-    else item.removeAttribute("aria-current")
-  })
+  setCurrent(view)
 
   if (issuer) renderIssuer(issuer)
   else if (route.startsWith("research/")) {
@@ -103,20 +120,32 @@ function renderRoute() {
   else renderInvestment(content, snapshot)
 }
 
+const onStrategies = () => location.hash.slice(1) === "strategies"
+let loadFailed = false
+
+function showUnavailable() {
+  content.innerHTML = '<h1>Data unavailable</h1><p role="alert">Could not load the dashboard.</p><button id="retry" type="button">Retry</button>'
+  content.querySelector("#retry")?.addEventListener("click", () => void load())
+}
+
 async function load() {
-  content.setAttribute("aria-busy", "true")
-  content.innerHTML = '<p role="status">Loading data…</p>'
+  loadFailed = false
+  if (onStrategies()) renderRoute()
+  else {
+    content.setAttribute("aria-busy", "true")
+    content.innerHTML = '<p role="status">Loading data…</p>'
+  }
   try {
     const response = await fetch(new URL("api/workshop.json", document.baseURI))
     if (!response.ok) throw new Error(`HTTP ${response.status}`)
     snapshot = await response.json() as WorkshopSnapshot
-    renderRoute()
+    if (!onStrategies()) renderRoute()
   } catch {
     snapshot = undefined
-    content.innerHTML = '<h1>Data unavailable</h1><p role="alert">Could not load the dashboard.</p><button id="retry" type="button">Retry</button>'
-    content.querySelector("#retry")?.addEventListener("click", () => void load())
+    loadFailed = true
+    if (!onStrategies()) showUnavailable()
   } finally {
-    content.setAttribute("aria-busy", "false")
+    if (!onStrategies()) content.setAttribute("aria-busy", "false")
   }
 }
 
